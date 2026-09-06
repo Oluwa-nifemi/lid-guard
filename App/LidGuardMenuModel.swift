@@ -47,24 +47,6 @@ struct LidGuardSettings: Equatable {
     var batteryCutoff: Int = BatteryCutoff.default.percent
     var notifyWhenSessionEnds = false
     var launchAtLogin = false
-    var idleAwakePreference: IdleAwakePreference = .askEveryTime
-}
-
-enum IdleAwakePreference: String, CaseIterable, Equatable {
-    case askEveryTime, alwaysBestEffort, allowLocking
-
-    var startBehavior: IdleAwakeStartBehavior {
-        switch self {
-        case .askEveryTime: .askBeforeStarting
-        case .alwaysBestEffort: .startWithoutPrompt(idleAwakeRequested: true)
-        case .allowLocking: .startWithoutPrompt(idleAwakeRequested: false)
-        }
-    }
-}
-
-enum IdleAwakeStartBehavior: Equatable {
-    case askBeforeStarting
-    case startWithoutPrompt(idleAwakeRequested: Bool)
 }
 protocol IdleAwakeControlling: AnyObject { var isEnabled: Bool { get }; func begin(until: Date?) -> Bool; func end() }
 final class FakeIdleAwakeController: IdleAwakeControlling { private(set) var isEnabled = false; func begin(until: Date?) -> Bool { isEnabled = true; return true }; func end() { isEnabled = false } }
@@ -112,8 +94,7 @@ final class LidGuardMenuModel: ObservableObject {
         settings = LidGuardSettings(
             batteryCutoff: defaults.object(forKey: "batteryCutoff") as? Int ?? BatteryCutoff.default.percent,
             notifyWhenSessionEnds: defaults.bool(forKey: "notifyWhenSessionEnds"),
-            launchAtLogin: defaults.bool(forKey: "launchAtLogin"),
-            idleAwakePreference: IdleAwakePreference(rawValue: defaults.string(forKey: "idleAwakePreference") ?? "") ?? .askEveryTime
+            launchAtLogin: defaults.bool(forKey: "launchAtLogin")
         )
     }
 
@@ -132,8 +113,8 @@ final class LidGuardMenuModel: ObservableObject {
         }
     }
 
-    func refresh() async {
-        state = .working
+    @discardableResult
+    func refresh() async -> Bool {
         do {
             let snapshot = try await client.snapshot()
             let session = try store.load()
@@ -153,10 +134,13 @@ final class LidGuardMenuModel: ObservableObject {
                     resumeScheduler(for: active)
                 }
             }
+            return true
         } catch is SessionStoreError {
             state = .error("LidGuard could not read its saved session")
+            return true
         } catch {
             state = .helperUnavailable
+            return false
         }
     }
 
@@ -164,10 +148,7 @@ final class LidGuardMenuModel: ObservableObject {
         guard state.permitsNewSession else { return }
         state = .working
         do {
-            let requested = idleAwakeRequested ?? {
-                if case let .startWithoutPrompt(value) = settings.idleAwakePreference.startBehavior { return value }
-                return false
-            }()
+            let requested = idleAwakeRequested ?? true
             let session = try LidSession(startedAt: now(), duration: duration, idleAwakeRequested: requested)
             let snapshot = try await client.beginAppOwnedSession(id: session.id, deadline: session.expiresAt)
             guard snapshot.state == .sleepDisabled, snapshot.activeAppOwnedSessionID == session.id else {
@@ -231,7 +212,6 @@ final class LidGuardMenuModel: ObservableObject {
         }
     }
 
-    func updateIdleAwakePreference(_ preference: IdleAwakePreference) { settings.idleAwakePreference = preference; defaults.set(preference.rawValue, forKey: "idleAwakePreference") }
     func enableBestEffortAwakeForCurrentSession() { guard case let .active(session) = state else { return }; idleAwakeEnabled = idleAwake.begin(until: session.expiresAt) }
     func allowAutomaticLockingForCurrentSession() { idleAwake.end(); idleAwakeEnabled = false }
     func applyBatteryPercent(_ percent: Int?) async {

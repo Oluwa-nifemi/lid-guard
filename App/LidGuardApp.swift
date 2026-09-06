@@ -10,11 +10,12 @@ struct LidGuardApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            LidGuardMenu(model: appDelegate.model, helperSetup: appDelegate.helperSetup, openSetup: { appDelegate.showSetupWindow() })
-                .task {
-                    await appDelegate.model.refresh()
-                    appDelegate.helperSetup.refreshStatus(using: appDelegate.model)
-                }
+            LidGuardMenu(
+                model: appDelegate.model,
+                helperSetup: appDelegate.helperSetup,
+                openSetup: { appDelegate.showSetupWindow() },
+                openSettings: { appDelegate.showSettingsWindow() }
+            )
         } label: {
             LidGuardMenuBarLabel(model: appDelegate.model)
         }
@@ -38,6 +39,7 @@ private final class LidGuardAppDelegate: NSObject, NSApplicationDelegate, NSWind
     )
     let helperSetup = HelperSetupController()
     private var setupWindow: NSWindow?
+    private var settingsWindow: NSWindow?
     private var setupWindowIsFirstRun = false
     private let oneMinuteTestRequested = ProcessInfo.processInfo.arguments.contains("--test-one-minute")
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -81,6 +83,29 @@ private final class LidGuardAppDelegate: NSObject, NSApplicationDelegate, NSWind
         window.center()
         setupWindow = window
         setupWindowIsFirstRun = firstRun
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    func showSettingsWindow() {
+        if let settingsWindow {
+            settingsWindow.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 480, height: 430),
+            styleMask: [.titled, .closable, .resizable],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "LidGuard Settings"
+        window.contentViewController = NSHostingController(rootView: LidGuardSettingsView(model: model).frame(width: 480))
+        window.contentMinSize = NSSize(width: 480, height: 360)
+        window.isRestorable = false
+        window.isReleasedWhenClosed = false
+        window.center()
+        settingsWindow = window
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -160,11 +185,10 @@ private struct LidGuardMenu: View {
     @ObservedObject var model: LidGuardMenuModel
     @ObservedObject var helperSetup: HelperSetupController
     let openSetup: () -> Void
+    let openSettings: () -> Void
     @State private var showingCustomDuration = false
     @State private var showingUntilTime = false
     @State private var showingRestoreConfirmation = false
-    @State private var showingAwakeChoice = false
-    @State private var pendingDuration: SessionDuration?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -178,13 +202,12 @@ private struct LidGuardMenu: View {
             actionRows
         }
         .frame(width: 330).padding(.vertical, 12)
-        .sheet(isPresented: $showingCustomDuration) { CustomDurationSheet { seconds in startWithAwakeChoice(.custom(seconds: seconds)) } }
-        .sheet(isPresented: $showingUntilTime) { UntilTimeSheet { date in startWithAwakeChoice(.until(date)) } }
+        .sheet(isPresented: $showingCustomDuration) { CustomDurationSheet { seconds in start(.custom(seconds: seconds)) } }
+        .sheet(isPresented: $showingUntilTime) { UntilTimeSheet { date in start(.until(date)) } }
         .task { helperSetup.refreshStatus(using: model) }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             helperSetup.refreshStatus(using: model)
         }
-        .alert("Keep LidGuard awake during this session?", isPresented: $showingAwakeChoice) { Button("Keep automatic locking") { startPending(false) }; Button("Use best-effort keep-awake") { startPending(true) } } message: { Text("Best effort prevents automatic idle sleep only. It cannot bypass Lock Screen, FileVault, MDM, or lid password policy.") }
         .alert("Restore normal sleep?", isPresented: $showingRestoreConfirmation) {
             Button("Restore Normal Sleep", role: .destructive) { Task { await model.restoreNormalSleep() } }
             Button("Cancel", role: .cancel) {}
@@ -211,7 +234,7 @@ private struct LidGuardMenu: View {
             HStack(spacing: 4) {
                 Button("Custom duration…") { showingCustomDuration = true }; Spacer(); Button("Until time…") { showingUntilTime = true }
             }.buttonStyle(.plain).font(.subheadline).padding(.horizontal, 14)
-            Button("Keep awake until ended") { startWithAwakeChoice(.indefinite) }.buttonStyle(.plain).font(.subheadline).padding(.horizontal, 14).frame(maxWidth: .infinity, alignment: .leading)
+            Button("Keep awake until ended") { start(.indefinite) }.buttonStyle(.plain).font(.subheadline).padding(.horizontal, 14).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -219,9 +242,14 @@ private struct LidGuardMenu: View {
         VStack(spacing: 3) {
             helperSetupAction
             actionButton("Open Helper Setup…") { openSetup() }
-            if case .active = model.state { actionButton("End Session") { Task { await model.endSession() } }.keyboardShortcut(".", modifiers: .command) }
-            actionButton("Restore Normal Sleep", tint: .red) { showingRestoreConfirmation = true }
-            actionButton("Settings…") { NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil) }.keyboardShortcut(",", modifiers: .command)
+            if case .active = model.state {
+                actionButton("End Session") { Task { await model.endSession() } }.keyboardShortcut(".", modifiers: .command)
+            } else {
+                actionButton("Restore Normal Sleep", tint: .red) { showingRestoreConfirmation = true }
+            }
+            actionButton("Settings…") {
+                openSettings()
+            }.keyboardShortcut(",", modifiers: .command)
             Divider().padding(.vertical, 3)
             actionButton("Quit LidGuard") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q", modifiers: .command)
         }
@@ -239,7 +267,7 @@ private struct LidGuardMenu: View {
     }
 
     private func preset(_ title: String, _ duration: SessionDuration) -> some View {
-        Button(title) { startWithAwakeChoice(duration) }.buttonStyle(.bordered).controlSize(.small).frame(maxWidth: .infinity).accessibilityLabel("Keep awake for \(title)")
+        Button(title) { start(duration) }.buttonStyle(.bordered).controlSize(.small).frame(maxWidth: .infinity).accessibilityLabel("Keep awake for \(title)")
     }
 
     private func actionButton(_ title: String, tint: Color? = nil, action: @escaping () -> Void) -> some View {
@@ -264,17 +292,8 @@ private struct LidGuardMenu: View {
     }
     private var sealSymbol: String { switch model.state { case .active: "lock.fill"; case .external, .untrackedAppOwned: "exclamationmark"; case .helperUnavailable, .error: "xmark"; case .inactive: "checkmark"; case .working: "ellipsis" } }
     private var sealColor: Color { switch model.state { case .active: .mint; case .external, .untrackedAppOwned: .orange; case .helperUnavailable, .error: .red; case .inactive, .working: .secondary } }
-    private func startWithAwakeChoice(_ duration: SessionDuration) {
-        switch model.settings.idleAwakePreference.startBehavior {
-        case .askBeforeStarting:
-            pendingDuration = duration
-            showingAwakeChoice = true
-        case .startWithoutPrompt:
-            Task { await model.start(duration) }
-        }
-    }
+    private func start(_ duration: SessionDuration) { Task { await model.start(duration) } }
     private func activeDetail(_ base: String) -> String { model.idleAwakeRecoveryNotice.map { "\(base) \($0)" } ?? base }
-    private func startPending(_ requested: Bool) { guard let duration = pendingDuration else { return }; pendingDuration = nil; Task { await model.start(duration, idleAwakeRequested: requested) } }
 
 }
 
@@ -289,11 +308,10 @@ private final class HelperSetupController: ObservableObject {
     func refreshStatus(using model: LidGuardMenuModel, completion: ((Bool) -> Void)? = nil) {
         status = PrivilegedHelperRegistration().status
         Task {
-            localHelperReachable = await model.helperIsReachable()
+            localHelperReachable = await model.refresh()
             if localHelperReachable {
                 status = .enabled
                 message = nil
-                await model.refresh()
             }
             completion?(localHelperReachable)
         }
@@ -376,7 +394,6 @@ private struct UntilTimeSheet: View {
 
 private struct LidGuardSettingsView: View {
     @ObservedObject var model: LidGuardMenuModel
-    @State private var showingAlwaysAcknowledgement = false
     var body: some View {
         Form {
             Section("Session safety") {
@@ -387,20 +404,12 @@ private struct LidGuardSettingsView: View {
             }
             Section("LidGuard") {
                 Button(model.settings.launchAtLogin ? "Turn off Launch at Login" : "Turn on Launch at Login") { model.updateLaunchAtLogin(!model.settings.launchAtLogin) }
-                Picker("Automatic idle behavior", selection: Binding(get: { model.settings.idleAwakePreference }, set: { selection in
-                    if selection == .alwaysBestEffort { showingAlwaysAcknowledgement = true }
-                    else { model.updateIdleAwakePreference(selection) }
-                })) { Text("Ask every time").tag(IdleAwakePreference.askEveryTime); Text("Always use best-effort keep-awake").tag(IdleAwakePreference.alwaysBestEffort); Text("Allow locking").tag(IdleAwakePreference.allowLocking) }
-                Text("Best effort prevents automatic idle sleep only; it cannot override FileVault, MDM, manual Lock Screen, or lid password policy.").font(.caption).foregroundStyle(.secondary)
+                Text("During a session, LidGuard prevents lid sleep and automatic idle sleep. macOS can still lock because of FileVault, device management, manual Lock Screen, or password policy.").font(.caption).foregroundStyle(.secondary)
                 if let message = model.platformMessage { Text(message).font(.caption).foregroundStyle(.red) }
                 if let notice = model.idleAwakeRecoveryNotice { Text(notice).font(.caption).foregroundStyle(.orange) }
                 LabeledContent("Global shortcut") { Text("Not configured — no third-party shortcut service is used.").foregroundStyle(.secondary) }
             }
             Section("Helper") { Text("The helper changes lid sleep only after you deliberately approve it in System Settings.").font(.caption).foregroundStyle(.secondary); Button("Open Login Items Settings") { PrivilegedHelperRegistration().openSystemSettings() } }
         }.formStyle(.grouped).padding()
-        .alert("Use best-effort keep-awake by default?", isPresented: $showingAlwaysAcknowledgement) {
-            Button("Use Best-Effort Keep-Awake") { model.updateIdleAwakePreference(.alwaysBestEffort) }
-            Button("Cancel", role: .cancel) {}
-        } message: { Text("This only helps with automatic idle sleep. Closing the lid can still lock this Mac, and manual Lock Screen always remains available.") }
     }
 }

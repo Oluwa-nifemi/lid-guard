@@ -92,40 +92,15 @@ final class LidGuardMenuModelTests: XCTestCase {
         XCTAssertNotNil(model.platformMessage)
     }
 
-    func testIdleAwakePreferencesPersistReloadAndDrivePromptOrSuppressedStarts() async throws {
-        let defaults = UserDefaults(suiteName: "LidGuardIdleAwakePreference.\(UUID().uuidString)")!
-
-        let ask = LidGuardMenuModel(client: FakeSleepControlClient(), store: InMemorySessionStore(), defaults: defaults)
-        XCTAssertEqual(ask.settings.idleAwakePreference.startBehavior, .askBeforeStarting)
-        ask.updateIdleAwakePreference(.alwaysBestEffort)
-        let alwaysReloaded = LidGuardMenuModel(client: FakeSleepControlClient(), store: InMemorySessionStore(), defaults: defaults)
-        XCTAssertEqual(alwaysReloaded.settings.idleAwakePreference, .alwaysBestEffort)
-        XCTAssertEqual(alwaysReloaded.settings.idleAwakePreference.startBehavior, .startWithoutPrompt(idleAwakeRequested: true))
-        await alwaysReloaded.refresh()
-        await alwaysReloaded.start(.indefinite)
-        XCTAssertTrue(try XCTUnwrap(try alwaysReloadedSession(alwaysReloaded)).idleAwakeRequested)
-
-        alwaysReloaded.updateIdleAwakePreference(.allowLocking)
-        let allowReloaded = LidGuardMenuModel(client: FakeSleepControlClient(), store: InMemorySessionStore(), defaults: defaults)
-        XCTAssertEqual(allowReloaded.settings.idleAwakePreference, .allowLocking)
-        XCTAssertEqual(allowReloaded.settings.idleAwakePreference.startBehavior, .startWithoutPrompt(idleAwakeRequested: false))
-        await allowReloaded.refresh()
-        await allowReloaded.start(.indefinite)
-        XCTAssertFalse(try XCTUnwrap(try alwaysReloadedSession(allowReloaded)).idleAwakeRequested)
-
-        let askChoiceTrue = LidGuardMenuModel(client: FakeSleepControlClient(), store: InMemorySessionStore(), defaults: defaults)
-        askChoiceTrue.updateIdleAwakePreference(.askEveryTime)
-        await askChoiceTrue.refresh()
-        await askChoiceTrue.start(.indefinite, idleAwakeRequested: true)
-        XCTAssertTrue(try XCTUnwrap(try alwaysReloadedSession(askChoiceTrue)).idleAwakeRequested)
-
-        let askChoiceFalse = LidGuardMenuModel(client: FakeSleepControlClient(), store: InMemorySessionStore(), defaults: defaults)
-        await askChoiceFalse.refresh()
-        await askChoiceFalse.start(.indefinite, idleAwakeRequested: false)
-        XCTAssertFalse(try XCTUnwrap(try alwaysReloadedSession(askChoiceFalse)).idleAwakeRequested)
+    func testSessionAutomaticallyRequestsIdleAwake() async throws {
+        let model = LidGuardMenuModel(client: FakeSleepControlClient(), store: InMemorySessionStore())
+        await model.refresh()
+        await model.start(.indefinite)
+        XCTAssertTrue(try XCTUnwrap(try activeSession(model)).idleAwakeRequested)
+        XCTAssertTrue(model.idleAwakeEnabled)
     }
 
-    private func alwaysReloadedSession(_ model: LidGuardMenuModel) throws -> LidSession? {
+    private func activeSession(_ model: LidGuardMenuModel) throws -> LidSession? {
         guard case let .active(session) = model.state else { return nil }
         return session
     }
