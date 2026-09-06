@@ -12,7 +12,7 @@ has exited.
 - Durable timed expiry with helper-side retry after an unconfirmed restore.
 - External-state detection: LidGuard does not claim or silently reset a setting
   it did not start.
-- Optional best-effort idle-awake behavior that does not bypass Lock Screen,
+- Automatic best-effort idle-awake behavior that does not bypass Lock Screen,
   FileVault, MDM, or lid-password policy.
 
 The current local v3.1 helper was live-tested by starting a 60-second session,
@@ -22,8 +22,8 @@ stopping the app, and observing the helper restore normal sleep at deadline.
 
 - macOS 13+; the current distributable is built for Apple silicon.
 - A local Apple Development signing identity is needed to build on another Mac.
-- The local package is administrator-installed, development-signed, and **not
-  notarized**. Expect normal macOS/Gatekeeper approval prompts.
+- The embedded-helper flow requires a signed, notarized Release app. Expect a
+  one-time macOS approval prompt.
 - This is a macOS utility, not a Windows application.
 - Physical closed-lid behavior remains hardware/policy dependent and must be
   tested on the target Mac. LidGuard does not weaken its lock/password policy.
@@ -46,13 +46,11 @@ Xcode for your signing team:
 ```sh
 Scripts/verify-signed-helper-artifact.sh /private/tmp/lidguard-build/Build/Products/Release/LidGuard.app TEAMID
 Scripts/verify-xpc-wire-identity.sh /private/tmp/lidguard-build/Build/Products/Release/LidGuard.app
-Scripts/build-local-installer.sh /private/tmp/lidguard-build/Build/Products/Release/LidGuard.app TEAMID \
-  dist/LidGuard-Local-Installer.pkg Installer/Scripts 1.0
 ```
 
-For a helper update, use `Installer/UpdateScripts`; it intentionally refuses
-replacement while an owned session record exists. Use macOS Installer for the
-package—never manual `launchctl` commands.
+Open the app and select **Enable LidGuard**. Approve it in Login Items if macOS
+asks. App-only changes can then be rebuilt without reinstalling the helper. A
+helper change requires coordinated unregister, app replacement, and registration.
 
 ## Transfer bundle
 

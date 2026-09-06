@@ -6,7 +6,7 @@ verifier="$script_dir/verify-signed-helper-artifact.sh"
 temp_root=$(mktemp -d /private/tmp/lidguard-verifier.XXXXXX)
 trap 'rm -rf "$temp_root"' EXIT
 app_path="$temp_root/LidGuard.app"
-helper_path="$app_path/Contents/Library/LaunchDaemons/LidGuardPrivilegedHelper"
+helper_path="$app_path/Contents/Resources/LidGuardPrivilegedHelper"
 mkdir -p "${helper_path:h}"
 touch "$helper_path"
 chmod +x "$helper_path"

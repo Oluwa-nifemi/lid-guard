@@ -4,7 +4,7 @@
 set -eu
 
 app_path=${1:?pass signed LidGuard.app path}
-helper_path="$app_path/Contents/Library/LaunchDaemons/LidGuardPrivilegedHelper"
+helper_path="$app_path/Contents/Resources/LidGuardPrivilegedHelper"
 test -x "$helper_path"
 
 /usr/bin/strings "$app_path/Contents/MacOS/LidGuard" | /usr/bin/grep -qx 'LGHelperReply'

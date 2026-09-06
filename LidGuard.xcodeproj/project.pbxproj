@@ -46,7 +46,7 @@
 		B10000000000000000000042 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Contents/Library/LaunchDaemons;
+			dstPath = Contents/Resources;
 			dstSubfolderSpec = 1;
 			files = (
 				C10000000000000000000002 /* LidGuardPrivilegedHelper in CopyFiles */,

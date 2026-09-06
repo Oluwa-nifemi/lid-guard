@@ -165,6 +165,18 @@ final class LidGuardMenuModel: ObservableObject {
         }
     }
 
+    func toggleIndefiniteSession() async {
+        await refresh()
+        switch state {
+        case .inactive:
+            await start(.indefinite)
+        case .active:
+            await endSession()
+        default:
+            break
+        }
+    }
+
     func endSession() async {
         guard case let .active(session) = state else { return }
         state = .working

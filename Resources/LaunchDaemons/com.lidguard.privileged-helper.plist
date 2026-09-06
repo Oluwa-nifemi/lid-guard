@@ -5,6 +5,6 @@
     <key>Label</key><string>com.lidguard.privileged-helper</string>
     <key>MachServices</key>
     <dict><key>com.lidguard.privileged-helper</key><true/></dict>
-    <key>BundleProgram</key><string>Contents/Library/LaunchDaemons/LidGuardPrivilegedHelper</string>
+    <key>BundleProgram</key><string>Contents/Resources/LidGuardPrivilegedHelper</string>
 </dict>
 </plist>

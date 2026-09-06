@@ -16,7 +16,7 @@ The Debug configuration deliberately has signing disabled. Its app bundle is pro
 
 The build embeds these structural inputs without activating them:
 
-- `Contents/Library/LaunchDaemons/LidGuardPrivilegedHelper`
+- `Contents/Resources/LidGuardPrivilegedHelper`
 - `Contents/Library/LaunchDaemons/com.lidguard.privileged-helper.plist`
 
 The helper exits before advertising its Mach service when the required signed-client metadata is absent, so an unsigned Debug bundle cannot control sleep.
@@ -25,7 +25,7 @@ The helper exits before advertising its Mach service when the required signed-cl
 
 LidGuard supports app-owned 15-minute, 30-minute, one-hour, two-hour, custom, until-time, and indefinite sessions. It restores only its exact owned session on end, expiry, and recovery, and leaves an externally disabled state untouched. The battery cutoff defaults to 10%, has no AC-power requirement, and can end an owned session once with an optional notification.
 
-The optional lock-prevention prompt/default is intentionally limited. **Always prevent locking** selects a best-effort, process-owned idle-awake assertion; **Allow locking** does not; **Ask every time** prompts at session start. An assertion ends with the app/session and is recreated best-effort after relaunch. It cannot bypass manual Lock Screen, lid password policy, MDM, FileVault, or other security policy.
+Each session starts a best-effort, process-owned idle-awake assertion automatically. The assertion ends with the app or session and is recreated best-effort after relaunch. It cannot bypass manual Lock Screen, lid password policy, MDM, FileVault, or other security policy.
 
 ## Signing and helper approval
 
@@ -35,11 +35,11 @@ For a real install, set one Apple Developer Team on both targets, build and sign
 Scripts/verify-signed-helper-artifact.sh /Applications/LidGuard.app YOUR_TEAM_ID
 ```
 
-Only after that verification should a person use the app's visible install/enable action. macOS may ask for administrator approval and show the service in Login Items / Background Items. Full details, including coordinated replacement and uninstall/reset, are in [helper-install-and-signing.md](helper-install-and-signing.md).
+Only after that verification should a person select **Enable LidGuard**. The app registers its embedded helper. macOS may ask for administrator approval and show the service in Login Items / Background Items. No separate package is needed for this normal flow. Full details, including coordinated replacement and uninstall/reset, are in [helper-install-and-signing.md](helper-install-and-signing.md).
 
-## Local administrator installer
+## Legacy local administrator installer
 
-For a local utility, the reviewed `SMAppService` daemon path requires notarization. The alternative local package installs the already signed helper as a standard administrator-owned LaunchDaemon; it does not invoke `SMAppService`.
+The `SMAppService` flow requires a signed, notarized Release app. The legacy local package remains available only for explicit development recovery. It installs the signed helper as a standard administrator-owned LaunchDaemon and does not invoke `SMAppService`.
 
 Build the signed Release app, then create the package without installing it:
 

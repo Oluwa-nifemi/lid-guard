@@ -8,7 +8,7 @@ output_path=${3:-dist/LidGuard-Local-Installer.pkg}
 repo_root=${0:A:h:h}
 scripts_path=${4:-$repo_root/Installer/Scripts}
 package_version=${5:-1.0}
-helper_path="$app_path/Contents/Library/LaunchDaemons/LidGuardPrivilegedHelper"
+helper_path="$app_path/Contents/Resources/LidGuardPrivilegedHelper"
 stage_root=$(mktemp -d /private/tmp/lidguard-local-installer.XXXXXX)
 trap 'rm -rf "$stage_root"' EXIT
 

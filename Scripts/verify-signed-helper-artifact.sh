@@ -26,7 +26,7 @@ fi
 
 app_path=${1:?pass signed LidGuard.app path}
 team_id=${2:?pass expected 10-character Team ID}
-helper_path="$app_path/Contents/Library/LaunchDaemons/LidGuardPrivilegedHelper"
+helper_path="$app_path/Contents/Resources/LidGuardPrivilegedHelper"
 test -x "$helper_path"
 
 # `otool -P` renders the embedded __info_plist payload after two label lines;

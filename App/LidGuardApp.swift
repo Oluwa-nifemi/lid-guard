@@ -1,7 +1,6 @@
 import SwiftUI
 import AppKit
 import Combine
-import UniformTypeIdentifiers
 import OSLog
 
 @main
@@ -57,6 +56,11 @@ private final class LidGuardAppDelegate: NSObject, NSApplicationDelegate, NSWind
         }
     }
 
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard urls.contains(where: { $0.scheme == "lidguard" && $0.host == "toggle" }) else { return }
+        Task { [model] in await model.toggleIndefiniteSession() }
+    }
+
     func showSetupWindow(firstRun: Bool = false) {
         if let setupWindow {
             if !firstRun { setupWindowIsFirstRun = false }
@@ -100,8 +104,12 @@ private final class LidGuardAppDelegate: NSObject, NSApplicationDelegate, NSWind
             defer: false
         )
         window.title = "LidGuard Settings"
-        window.contentViewController = NSHostingController(rootView: LidGuardSettingsView(model: model).frame(width: 480))
+        window.contentViewController = NSHostingController(
+            rootView: LidGuardSettingsView(model: model)
+                .frame(minWidth: 480, minHeight: 430)
+        )
         window.contentMinSize = NSSize(width: 480, height: 360)
+        window.setContentSize(NSSize(width: 480, height: 430))
         window.isRestorable = false
         window.isReleasedWhenClosed = false
         window.center()
@@ -168,15 +176,21 @@ private struct LidGuardMenuBarLabel: View {
 
     var body: some View {
         Image(systemName: symbol)
+            .fontWeight(isActive ? .semibold : .regular)
             .accessibilityLabel("LidGuard: \(model.state.title)")
+    }
+
+    private var isActive: Bool {
+        if case .active = model.state { return true }
+        return false
     }
 
     private var symbol: String {
         switch model.state {
-        case .active: "lock.laptopcomputer"
+        case .active: "cup.and.saucer.fill"
         case .external, .untrackedAppOwned: "exclamationmark.laptopcomputer"
         case .helperUnavailable, .error: "laptopcomputer.slash"
-        case .inactive, .working: "laptopcomputer"
+        case .inactive, .working: "cup.and.saucer"
         }
     }
 }
@@ -241,7 +255,6 @@ private struct LidGuardMenu: View {
     private var actionRows: some View {
         VStack(spacing: 3) {
             helperSetupAction
-            actionButton("Open Helper Setup…") { openSetup() }
             if case .active = model.state {
                 actionButton("End Session") { Task { await model.endSession() } }.keyboardShortcut(".", modifiers: .command)
             } else {
@@ -260,8 +273,8 @@ private struct LidGuardMenu: View {
         if helperSetup.localHelperReachable {
             helperSetupDetail("LidGuard Helper is enabled.")
         } else {
-            actionButton("Open Local Helper Installer…") { helperSetup.openLocalInstaller() }
-            helperSetupDetail("No reachable local helper is installed.")
+            actionButton(helperSetup.status == .requiresApproval ? "Approve LidGuard…" : "Enable LidGuard…") { openSetup() }
+            helperSetupDetail(helperSetup.status == .requiresApproval ? "macOS is waiting for approval." : "One-time helper setup is required.")
         }
         if let message = helperSetup.message { helperSetupDetail(message, tint: .red) }
     }
@@ -317,14 +330,31 @@ private final class HelperSetupController: ObservableObject {
         }
     }
 
-    func openLocalInstaller() {
-        let panel = NSOpenPanel()
-        panel.title = "Choose LidGuard Local Installer"
-        panel.message = "Choose the reviewed LidGuard local installer package. macOS will ask for administrator approval."
-        panel.allowedContentTypes = [UTType(filenameExtension: "pkg")!]
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        NSWorkspace.shared.open(url)
+    func enable(using model: LidGuardMenuModel) {
+        let registration = PrivilegedHelperRegistration()
+        message = nil
+        do {
+            switch registration.status {
+            case .notRegistered:
+                try registration.register()
+            case .requiresApproval:
+                registration.openSystemSettings()
+            case .enabled:
+                break
+            case .notFound:
+                message = "This copy of LidGuard does not contain its helper. Rebuild the signed Release app."
+                return
+            }
+            status = registration.status
+            if status == .requiresApproval {
+                message = "Approve LidGuard in Login Items, then return here."
+                registration.openSystemSettings()
+            }
+            refreshStatus(using: model)
+        } catch {
+            message = "LidGuard could not enable its helper. Build and open the signed Release app, then try again."
+            status = registration.status
+        }
     }
 
 }
@@ -350,7 +380,9 @@ private struct HelperSetupWindow: View {
                     if helperSetup.localHelperReachable {
                         Text("Helper enabled").foregroundStyle(.green)
                     } else {
-                        Button("Open Local Installer…") { helperSetup.openLocalInstaller() }
+                        Button(helperSetup.status == .requiresApproval ? "Open Approval Settings" : "Enable LidGuard") {
+                            helperSetup.enable(using: model)
+                        }
                     }
                 }
             }
@@ -371,8 +403,12 @@ private struct HelperSetupWindow: View {
         switch helperSetup.status {
         case .enabled where helperSetup.localHelperReachable:
             "LidGuard Helper is enabled."
+        case .requiresApproval:
+            "Approve LidGuard in Login Items. macOS requires this one-time confirmation."
+        case .notFound:
+            "This app does not contain its helper. Build and open the signed Release app."
         default:
-            "No local helper is reachable. Choose the reviewed local installer package to install it with macOS administrator approval."
+            "Enable the helper included inside LidGuard. macOS may ask for administrator approval."
         }
     }
 }

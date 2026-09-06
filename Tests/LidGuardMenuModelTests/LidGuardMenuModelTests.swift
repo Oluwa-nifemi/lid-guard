@@ -100,6 +100,29 @@ final class LidGuardMenuModelTests: XCTestCase {
         XCTAssertTrue(model.idleAwakeEnabled)
     }
 
+    func testToggleStartsIndefiniteSessionThenEndsIt() async throws {
+        let store = InMemorySessionStore()
+        let model = LidGuardMenuModel(client: FakeSleepControlClient(), store: store)
+
+        await model.toggleIndefiniteSession()
+        XCTAssertTrue(try XCTUnwrap(try activeSession(model)).idleAwakeRequested)
+
+        await model.toggleIndefiniteSession()
+        XCTAssertEqual(model.state, .inactive)
+        XCTAssertNil(try store.load())
+    }
+
+    func testToggleDoesNotChangeExternalSleepState() async throws {
+        let client = FakeSleepControlClient(snapshot: try SleepSnapshot(state: .sleepDisabled))
+        let model = LidGuardMenuModel(client: client, store: InMemorySessionStore())
+
+        await model.toggleIndefiniteSession()
+
+        XCTAssertEqual(model.state, .external)
+        let snapshot = await client.current
+        XCTAssertEqual(snapshot.state, .sleepDisabled)
+    }
+
     private func activeSession(_ model: LidGuardMenuModel) throws -> LidSession? {
         guard case let .active(session) = model.state else { return nil }
         return session
