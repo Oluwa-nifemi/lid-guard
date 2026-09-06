@@ -1,0 +1,14 @@
+#!/bin/zsh
+set -eu
+
+label=com.lidguard.privileged-helper
+record='/Library/Application Support/LidGuard/active-session.json'
+
+if test -e "$record"; then
+  echo "LidGuard has an owned session record; refusing helper replacement. End or safely retire the session first."
+  exit 1
+fi
+
+if /bin/launchctl print "system/$label" >/dev/null 2>&1; then
+  /bin/launchctl bootout "system/$label"
+fi

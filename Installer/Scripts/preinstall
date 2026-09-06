@@ -1,0 +1,8 @@
+#!/bin/zsh
+set -eu
+
+label=com.lidguard.privileged-helper
+if /bin/launchctl print "system/$label" >/dev/null 2>&1; then
+  echo "This local installer supports first installation only and will not replace a loaded LidGuard Helper."
+  exit 1
+fi

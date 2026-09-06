@@ -1,0 +1,10 @@
+#!/bin/zsh
+case "${LIDGUARD_FIXTURE_FAILURE:-}" in
+  embedded-empty) team="" ;;
+  embedded-mismatch) team="ZYXWV98765" ;;
+  *) team="ABCDE12345" ;;
+esac
+print 'fixture helper:'
+print '(__TEXT,__info_plist) section'
+print '<?xml version="1.0" encoding="UTF-8"?>'
+print '<plist version="1.0"><dict><key>LidGuardClientTeamID</key><string>'"$team"'</string></dict></plist>'

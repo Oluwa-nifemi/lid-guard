@@ -1,0 +1,12 @@
+#!/bin/zsh
+set -eu
+
+plist=/Library/LaunchDaemons/com.lidguard.privileged-helper.plist
+helper=/Library/PrivilegedHelperTools/LidGuardPrivilegedHelper
+
+/usr/bin/plutil -lint "$plist"
+/usr/bin/codesign --verify --strict --verbose=2 "$helper"
+/usr/sbin/chown root:wheel "$plist" "$helper"
+/bin/chmod 644 "$plist"
+/bin/chmod 755 "$helper"
+/bin/launchctl bootstrap system "$plist"

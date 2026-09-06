@@ -1,0 +1,441 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 71;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* LidGuardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* LidGuardApp.swift */; };
+		A10000000000000000000002 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000012 /* Session.swift */; };
+		A10000000000000000000003 /* SessionPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000013 /* SessionPolicy.swift */; };
+		A10000000000000000000004 /* BatteryPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000014 /* BatteryPolicy.swift */; };
+		A10000000000000000000005 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000015 /* SessionStore.swift */; };
+		A10000000000000000000006 /* SleepControlClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000016 /* SleepControlClient.swift */; };
+		A10000000000000000000007 /* LidGuardMenuModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000017 /* LidGuardMenuModel.swift */; };
+		A10000000000000000000008 /* IdleAwakeAssertion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000018 /* IdleAwakeAssertion.swift */; };
+		A10000000000000000000009 /* BatteryStatusSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000019 /* BatteryStatusSource.swift */; };
+		A10000000000000000000010 /* SessionEndNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001A /* SessionEndNotifier.swift */; };
+		A10000000000000000000021 /* LaunchAtLoginController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000022 /* LaunchAtLoginController.swift */; };
+		B10000000000000000000001 /* LidGuardHelperXPC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* LidGuardHelperXPC.swift */; };
+		B10000000000000000000002 /* PrivilegedHelperClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* PrivilegedHelperClient.swift */; };
+		B10000000000000000000003 /* PrivilegedHelperRegistration.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* PrivilegedHelperRegistration.swift */; };
+		B10000000000000000000004 /* LidGuardHelperXPC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* LidGuardHelperXPC.swift */; };
+		B10000000000000000000005 /* PMSetAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* PMSetAdapter.swift */; };
+		B10000000000000000000006 /* SessionOwnershipStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* SessionOwnershipStore.swift */; };
+		B10000000000000000000007 /* PrivilegedSleepService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* PrivilegedSleepService.swift */; };
+		B10000000000000000000008 /* HelperAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000017 /* HelperAuthorization.swift */; };
+		B10000000000000000000009 /* HelperXPCService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000018 /* HelperXPCService.swift */; };
+		B10000000000000000000010 /* HelperMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000019 /* HelperMain.swift */; };
+		C10000000000000000000001 /* com.lidguard.privileged-helper.plist in CopyFiles */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001B /* com.lidguard.privileged-helper.plist */; };
+		C10000000000000000000002 /* LidGuardPrivilegedHelper in CopyFiles */ = {isa = PBXBuildFile; fileRef = B10000000000000000000021 /* LidGuardPrivilegedHelper */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CA020B31304D4E320088AF64 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000070 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B10000000000000000000050;
+			remoteInfo = LidGuardPrivilegedHelper;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B10000000000000000000042 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/LaunchDaemons;
+			dstSubfolderSpec = 1;
+			files = (
+				C10000000000000000000002 /* LidGuardPrivilegedHelper in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10000000000000000000043 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/LaunchDaemons;
+			dstSubfolderSpec = 1;
+			files = (
+				C10000000000000000000001 /* com.lidguard.privileged-helper.plist in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		A10000000000000000000011 /* LidGuardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LidGuardApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000012 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		A10000000000000000000013 /* SessionPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPolicy.swift; sourceTree = "<group>"; };
+		A10000000000000000000014 /* BatteryPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryPolicy.swift; sourceTree = "<group>"; };
+		A10000000000000000000015 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
+		A10000000000000000000016 /* SleepControlClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepControlClient.swift; sourceTree = "<group>"; };
+		A10000000000000000000017 /* LidGuardMenuModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LidGuardMenuModel.swift; sourceTree = "<group>"; };
+		A10000000000000000000018 /* IdleAwakeAssertion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleAwakeAssertion.swift; sourceTree = "<group>"; };
+		A10000000000000000000019 /* BatteryStatusSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryStatusSource.swift; sourceTree = "<group>"; };
+		A1000000000000000000001A /* SessionEndNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionEndNotifier.swift; sourceTree = "<group>"; };
+		A10000000000000000000020 /* LidGuard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LidGuard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000022 /* LaunchAtLoginController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginController.swift; sourceTree = "<group>"; };
+		B10000000000000000000011 /* LidGuardHelperXPC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LidGuardHelperXPC.swift; sourceTree = "<group>"; };
+		B10000000000000000000012 /* PrivilegedHelperClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivilegedHelperClient.swift; sourceTree = "<group>"; };
+		B10000000000000000000013 /* PrivilegedHelperRegistration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivilegedHelperRegistration.swift; sourceTree = "<group>"; };
+		B10000000000000000000014 /* PMSetAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PMSetAdapter.swift; sourceTree = "<group>"; };
+		B10000000000000000000015 /* SessionOwnershipStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionOwnershipStore.swift; sourceTree = "<group>"; };
+		B10000000000000000000016 /* PrivilegedSleepService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivilegedSleepService.swift; sourceTree = "<group>"; };
+		B10000000000000000000017 /* HelperAuthorization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperAuthorization.swift; sourceTree = "<group>"; };
+		B10000000000000000000018 /* HelperXPCService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperXPCService.swift; sourceTree = "<group>"; };
+		B10000000000000000000019 /* HelperMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperMain.swift; sourceTree = "<group>"; };
+		B1000000000000000000001B /* com.lidguard.privileged-helper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "com.lidguard.privileged-helper.plist"; sourceTree = "<group>"; };
+		B10000000000000000000021 /* LidGuardPrivilegedHelper */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = LidGuardPrivilegedHelper; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000041 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10000000000000000000041 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000030 = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000031 /* App */,
+				A10000000000000000000032 /* Domain */,
+				B10000000000000000000030 /* HelperProtocol */,
+				B10000000000000000000031 /* Helper */,
+				B10000000000000000000032 /* Infrastructure */,
+				B10000000000000000000033 /* Resources/LaunchDaemons */,
+				A10000000000000000000033 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10000000000000000000031 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000011 /* LidGuardApp.swift */,
+				A10000000000000000000017 /* LidGuardMenuModel.swift */,
+				A10000000000000000000018 /* IdleAwakeAssertion.swift */,
+				A10000000000000000000019 /* BatteryStatusSource.swift */,
+				A1000000000000000000001A /* SessionEndNotifier.swift */,
+				A10000000000000000000022 /* LaunchAtLoginController.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000032 /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000012 /* Session.swift */,
+				A10000000000000000000013 /* SessionPolicy.swift */,
+				A10000000000000000000014 /* BatteryPolicy.swift */,
+				A10000000000000000000015 /* SessionStore.swift */,
+				A10000000000000000000016 /* SleepControlClient.swift */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000033 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000020 /* LidGuard.app */,
+				B10000000000000000000021 /* LidGuardPrivilegedHelper */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000030 /* HelperProtocol */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000011 /* LidGuardHelperXPC.swift */,
+			);
+			path = HelperProtocol;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000031 /* Helper */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000014 /* PMSetAdapter.swift */,
+				B10000000000000000000015 /* SessionOwnershipStore.swift */,
+				B10000000000000000000016 /* PrivilegedSleepService.swift */,
+				B10000000000000000000017 /* HelperAuthorization.swift */,
+				B10000000000000000000018 /* HelperXPCService.swift */,
+				B10000000000000000000019 /* HelperMain.swift */,
+			);
+			path = Helper;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000032 /* Infrastructure */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000012 /* PrivilegedHelperClient.swift */,
+				B10000000000000000000013 /* PrivilegedHelperRegistration.swift */,
+			);
+			path = Infrastructure;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000033 /* Resources/LaunchDaemons */ = {
+			isa = PBXGroup;
+			children = (
+				B1000000000000000000001B /* com.lidguard.privileged-helper.plist */,
+			);
+			path = Resources/LaunchDaemons;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000000000000000000050 /* LidGuard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000060 /* Build configuration list for PBXNativeTarget "LidGuard" */;
+			buildPhases = (
+				A10000000000000000000040 /* Sources */,
+				A10000000000000000000041 /* Frameworks */,
+				A10000000000000000000042 /* Resources */,
+				B10000000000000000000042 /* CopyFiles */,
+				B10000000000000000000043 /* CopyFiles */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B10000000000000000000060 /* PBXTargetDependency */,
+			);
+			name = LidGuard;
+			productName = LidGuard;
+			productReference = A10000000000000000000020 /* LidGuard.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B10000000000000000000050 /* LidGuardPrivilegedHelper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B10000000000000000000070 /* Build configuration list for PBXNativeTarget "LidGuardPrivilegedHelper" */;
+			buildPhases = (
+				B10000000000000000000040 /* Sources */,
+				B10000000000000000000041 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LidGuardPrivilegedHelper;
+			productName = LidGuardPrivilegedHelper;
+			productReference = B10000000000000000000021 /* LidGuardPrivilegedHelper */;
+			productType = "com.apple.product-type.tool";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000070 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					A10000000000000000000050 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					B10000000000000000000050 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+				};
+			};
+			buildConfigurationList = A10000000000000000000071 /* Build configuration list for PBXProject "LidGuard" */;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A10000000000000000000030;
+			productRefGroup = A10000000000000000000033 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10000000000000000000050 /* LidGuard */,
+				B10000000000000000000050 /* LidGuardPrivilegedHelper */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000000000000000000042 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A10000000000000000000040 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000001 /* LidGuardApp.swift in Sources */,
+				A10000000000000000000007 /* LidGuardMenuModel.swift in Sources */,
+				A10000000000000000000008 /* IdleAwakeAssertion.swift in Sources */,
+				A10000000000000000000009 /* BatteryStatusSource.swift in Sources */,
+				A10000000000000000000010 /* SessionEndNotifier.swift in Sources */,
+				A10000000000000000000021 /* LaunchAtLoginController.swift in Sources */,
+				A10000000000000000000002 /* Session.swift in Sources */,
+				A10000000000000000000003 /* SessionPolicy.swift in Sources */,
+				A10000000000000000000004 /* BatteryPolicy.swift in Sources */,
+				A10000000000000000000005 /* SessionStore.swift in Sources */,
+				A10000000000000000000006 /* SleepControlClient.swift in Sources */,
+				B10000000000000000000001 /* LidGuardHelperXPC.swift in Sources */,
+				B10000000000000000000002 /* PrivilegedHelperClient.swift in Sources */,
+				B10000000000000000000003 /* PrivilegedHelperRegistration.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10000000000000000000040 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000004 /* LidGuardHelperXPC.swift in Sources */,
+				B10000000000000000000005 /* PMSetAdapter.swift in Sources */,
+				B10000000000000000000006 /* SessionOwnershipStore.swift in Sources */,
+				B10000000000000000000007 /* PrivilegedSleepService.swift in Sources */,
+				B10000000000000000000008 /* HelperAuthorization.swift in Sources */,
+				B10000000000000000000009 /* HelperXPCService.swift in Sources */,
+				B10000000000000000000010 /* HelperMain.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B10000000000000000000060 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B10000000000000000000050 /* LidGuardPrivilegedHelper */;
+			targetProxy = CA020B31304D4E320088AF64 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A10000000000000000000061 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lidguard.app;
+				PRODUCT_NAME = LidGuard;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A10000000000000000000062 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = VNZLG43PQ9;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lidguard.app;
+				PRODUCT_NAME = LidGuard;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		A10000000000000000000072 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+			};
+			name = Debug;
+		};
+		A10000000000000000000073 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+			};
+			name = Release;
+		};
+		B10000000000000000000071 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Helper/Info.plist;
+				LIDGUARD_CLIENT_TEAM_ID = "";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.lidguard.privileged-helper";
+				PRODUCT_NAME = LidGuardPrivilegedHelper;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		B10000000000000000000072 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				DEVELOPMENT_TEAM = VNZLG43PQ9;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Helper/Info.plist;
+				LIDGUARD_CLIENT_TEAM_ID = "$(DEVELOPMENT_TEAM)";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.lidguard.privileged-helper";
+				PRODUCT_NAME = LidGuardPrivilegedHelper;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000060 /* Build configuration list for PBXNativeTarget "LidGuard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000061 /* Debug */,
+				A10000000000000000000062 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000071 /* Build configuration list for PBXProject "LidGuard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000072 /* Debug */,
+				A10000000000000000000073 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B10000000000000000000070 /* Build configuration list for PBXNativeTarget "LidGuardPrivilegedHelper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B10000000000000000000071 /* Debug */,
+				B10000000000000000000072 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A10000000000000000000070 /* Project object */;
+}

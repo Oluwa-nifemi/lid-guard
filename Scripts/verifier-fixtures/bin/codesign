@@ -1,0 +1,41 @@
+#!/bin/zsh
+failure=${LIDGUARD_FIXTURE_FAILURE:-}
+target=${@: -1}
+if [[ "$target" == *LidGuardPrivilegedHelper ]]; then kind=helper; else kind=app; fi
+if [[ "$1" == --verify ]]; then
+  [[ "$failure" == strict-$kind ]] && exit 1
+  exit 0
+fi
+if [[ "$2" == --entitlements ]]; then
+  [[ "$failure" == entitlements-$kind ]] && exit 1
+  print '<plist version="1.0"><dict/></plist>'
+  exit 0
+fi
+if [[ "$2" == --requirements ]]; then
+  [[ "$failure" == requirements ]] && { print 'no requirements'; exit 0; }
+  print 'designated => identifier "com.lidguard.privileged-helper"'
+  exit 0
+fi
+if [[ "$failure" == signature-$kind ]]; then
+  print "Identifier=com.lidguard.$kind"
+  print 'TeamIdentifier=ABCDE12345'
+  exit 0
+fi
+if [[ "$target" == *LidGuardPrivilegedHelper ]]; then
+  identifier=com.lidguard.privileged-helper
+  team=ABCDE12345
+  [[ "$failure" == mismatch-helper-team ]] && team=ZYXWV98765
+  [[ "$failure" == empty-helper-team ]] && team=""
+else
+  identifier=com.lidguard.app
+  team=ABCDE12345
+  [[ "$failure" == mismatch-app-team ]] && team=ZYXWV98765
+  [[ "$failure" == empty-app-team ]] && team=""
+fi
+[[ "$failure" == wrong-identifier-$kind ]] && identifier=com.other.app
+flags='flags=0x10000(runtime)'
+[[ "$failure" == runtime-$kind ]] && flags='flags=0x0'
+print "Executable=$target"
+print "Identifier=$identifier"
+print "CodeDirectory v=20400 size=123 $flags hashes=1+7 location=embedded"
+print "TeamIdentifier=$team"
