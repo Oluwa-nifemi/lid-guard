@@ -1,6 +1,8 @@
 # Transfer install on another Mac
 
-The transfer bundle contains a matching `LidGuard.app` and local helper package.
+The transfer bundle must be created from a matching `LidGuard.app` and local
+helper package from the same signed build. The bundle script packages the pair;
+it does not independently prove that they match.
 It targets macOS 13 or later on Apple silicon and is signed with the originating
 developer's Apple Development identity.
 

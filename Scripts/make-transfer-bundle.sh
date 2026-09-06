@@ -1,9 +1,10 @@
 #!/bin/zsh
-# Create an untracked transfer archive containing a matching app and helper pkg.
+# Create an untracked transfer archive. The caller must provide an app and helper
+# package produced from the same signed build; this script packages, not matches.
 set -euo pipefail
 
 app_path=${1:?pass signed LidGuard.app}
-package_path=${2:?pass matching local helper .pkg}
+package_path=${2:?pass helper .pkg from the same signed build}
 output_path=${3:-dist/LidGuard-Transfer.zip}
 repo_root=${0:A:h:h}
 output_path=${output_path:A}

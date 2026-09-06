@@ -56,7 +56,8 @@ package—never manual `launchctl` commands.
 
 ## Transfer bundle
 
-To create an untracked bundle containing matching app and helper package:
+To create an untracked bundle from an app and helper package produced by the
+same signed build (the bundle script does not independently match them):
 
 ```sh
 Scripts/make-transfer-bundle.sh /path/to/LidGuard.app /path/to/LidGuard-Helper.pkg \
