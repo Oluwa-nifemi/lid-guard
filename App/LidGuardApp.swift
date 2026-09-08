@@ -8,18 +8,6 @@ struct LidGuardApp: App {
     @NSApplicationDelegateAdaptor(LidGuardAppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra {
-            LidGuardMenu(
-                model: appDelegate.model,
-                helperSetup: appDelegate.helperSetup,
-                openSetup: { appDelegate.showSetupWindow() },
-                openSettings: { appDelegate.showSettingsWindow() }
-            )
-        } label: {
-            LidGuardMenuBarLabel(model: appDelegate.model)
-        }
-        .menuBarExtraStyle(.window)
-
         Settings {
             LidGuardSettingsView(model: appDelegate.model)
                 .frame(width: 480)
@@ -39,9 +27,13 @@ private final class LidGuardAppDelegate: NSObject, NSApplicationDelegate, NSWind
     let helperSetup = HelperSetupController()
     private var setupWindow: NSWindow?
     private var settingsWindow: NSWindow?
+    private var statusItem: NSStatusItem?
+    private let menuPopover = NSPopover()
+    private var statusSubscription: AnyCancellable?
     private var setupWindowIsFirstRun = false
     private let oneMinuteTestRequested = ProcessInfo.processInfo.arguments.contains("--test-one-minute")
     func applicationDidFinishLaunching(_ notification: Notification) {
+        installStatusItem()
         if oneMinuteTestRequested {
             runOneMinuteTest()
             return
@@ -54,6 +46,50 @@ private final class LidGuardAppDelegate: NSObject, NSApplicationDelegate, NSWind
                 self.showSetupWindow(firstRun: true)
             }
         }
+    }
+
+    private func installStatusItem() {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        item.autosaveName = "LidGuardStatusItem"
+        item.isVisible = true
+        item.button?.target = self
+        item.button?.action = #selector(showMenu)
+        statusItem = item
+        menuPopover.behavior = .transient
+        menuPopover.contentViewController = NSHostingController(rootView: LidGuardMenu(
+            model: model,
+            helperSetup: helperSetup,
+            openSetup: { [weak self] in self?.showSetupWindow() },
+            openSettings: { [weak self] in self?.showSettingsWindow() }
+        ))
+        statusSubscription = model.$state.sink { [weak self] state in
+            let symbol: String
+            switch state {
+            case .active: symbol = "cup.and.saucer.fill"
+            case .external, .untrackedAppOwned: symbol = "exclamationmark.triangle"
+            case .helperUnavailable, .error: symbol = "exclamationmark.triangle.fill"
+            case .inactive, .working: symbol = "cup.and.saucer"
+            }
+            let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "LidGuard")
+                ?? NSImage(systemSymbolName: "cup.and.saucer", accessibilityDescription: "LidGuard")
+            image?.isTemplate = true
+            self?.statusItem?.button?.image = image
+            self?.statusItem?.button?.title = image == nil ? "LG" : ""
+            self?.statusItem?.button?.toolTip = "LidGuard: \(state.title)"
+        }
+    }
+
+    @objc private func showMenu() {
+        guard let button = statusItem?.button else { return }
+        if menuPopover.isShown { menuPopover.performClose(nil); return }
+        NSApp.activate(ignoringOtherApps: true)
+        menuPopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        statusItem?.isVisible = true
+        showSettingsWindow()
+        return true
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -257,7 +293,7 @@ private struct LidGuardMenu: View {
             helperSetupAction
             if case .active = model.state {
                 actionButton("End Session") { Task { await model.endSession() } }.keyboardShortcut(".", modifiers: .command)
-            } else {
+            } else if model.state.offersRestoreNormalSleep {
                 actionButton("Restore Normal Sleep", tint: .red) { showingRestoreConfirmation = true }
             }
             actionButton("Settings…") {

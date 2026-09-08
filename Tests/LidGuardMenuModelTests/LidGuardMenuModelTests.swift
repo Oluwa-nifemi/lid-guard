@@ -123,6 +123,15 @@ final class LidGuardMenuModelTests: XCTestCase {
         XCTAssertEqual(snapshot.state, .sleepDisabled)
     }
 
+    func testRestoreActionOnlyAppearsForDisabledSleepWithoutTrackedSession() throws {
+        XCTAssertFalse(LidGuardMenuState.inactive.offersRestoreNormalSleep)
+        XCTAssertFalse(LidGuardMenuState.active(try LidSession(startedAt: Date(), duration: .indefinite)).offersRestoreNormalSleep)
+        XCTAssertTrue(LidGuardMenuState.external.offersRestoreNormalSleep)
+        XCTAssertTrue(LidGuardMenuState.untrackedAppOwned.offersRestoreNormalSleep)
+        XCTAssertFalse(LidGuardMenuState.helperUnavailable.offersRestoreNormalSleep)
+        XCTAssertFalse(LidGuardMenuState.working.offersRestoreNormalSleep)
+    }
+
     private func activeSession(_ model: LidGuardMenuModel) throws -> LidSession? {
         guard case let .active(session) = model.state else { return nil }
         return session

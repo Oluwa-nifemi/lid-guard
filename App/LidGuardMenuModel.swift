@@ -41,6 +41,13 @@ enum LidGuardMenuState: Equatable {
         if case .inactive = self { return true }
         return false
     }
+
+    var offersRestoreNormalSleep: Bool {
+        switch self {
+        case .external, .untrackedAppOwned: true
+        default: false
+        }
+    }
 }
 
 struct LidGuardSettings: Equatable {
