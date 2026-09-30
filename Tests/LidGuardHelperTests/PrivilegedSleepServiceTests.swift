@@ -19,6 +19,23 @@ final class PrivilegedSleepServiceTests: XCTestCase {
         XCTAssertThrowsError(try SleepDisabledParser.parse("SleepDisabled 1\nSleepDisabled 0"))
     }
 
+    func testKernelSleepStateRequiresAnExplicitBoolean() throws {
+        XCTAssertTrue(try KernelSleepState.parse(kCFBooleanTrue))
+        XCTAssertFalse(try KernelSleepState.parse(kCFBooleanFalse))
+        XCTAssertThrowsError(try KernelSleepState.parse(nil))
+        XCTAssertThrowsError(try KernelSleepState.parse("false" as CFString))
+        XCTAssertThrowsError(try KernelSleepState.parse(NSNumber(value: 0)))
+        XCTAssertThrowsError(try KernelSleepState.parse(NSNumber(value: 1)))
+    }
+
+    func testAdapterReadsKernelStateAndPropagatesReadFailure() throws {
+        XCTAssertFalse(try PMSetAdapter(readSleepDisabled: { false }).isSleepDisabled())
+        XCTAssertTrue(try PMSetAdapter(readSleepDisabled: { true }).isSleepDisabled())
+        XCTAssertThrowsError(try PMSetAdapter(readSleepDisabled: {
+            throw HelperOperationError.unreadableSleepDisabledState
+        }).isSleepDisabled())
+    }
+
     func testExternalDisabledStateIsNotClaimedOrChanged() throws {
         let adapter = FakeAdapter(disabled: true)
         let store = InMemoryHelperSessionRecordStore()

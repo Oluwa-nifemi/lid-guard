@@ -1,4 +1,5 @@
 import Foundation
+import IOKit
 
 public enum HelperOperationError: Error, Equatable, Sendable {
     case commandFailed(Int32)
@@ -58,12 +59,36 @@ public protocol PMSetAdapting: Sendable {
 
 public struct PMSetAdapter: PMSetAdapting {
     private let executor: any PMSetCommandExecuting
-    public init(executor: any PMSetCommandExecuting = ProcessPMSetExecutor()) { self.executor = executor }
+    private let readSleepDisabled: @Sendable () throws -> Bool
+    public init(
+        executor: any PMSetCommandExecuting = ProcessPMSetExecutor(),
+        readSleepDisabled: @escaping @Sendable () throws -> Bool = KernelSleepState.read
+    ) {
+        self.executor = executor
+        self.readSleepDisabled = readSleepDisabled
+    }
     public func isSleepDisabled() throws -> Bool {
-        try SleepDisabledParser.parse(executor.run(.readEffectiveSettings))
+        try readSleepDisabled()
     }
     public func setSleepDisabled(_ disabled: Bool) throws {
         _ = try executor.run(disabled ? .disableSleep : .restoreNormalSleep)
+    }
+}
+
+public enum KernelSleepState {
+    public static func read() throws -> Bool {
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
+        guard service != IO_OBJECT_NULL else { throw HelperOperationError.unreadableSleepDisabledState }
+        defer { IOObjectRelease(service) }
+        let value = IORegistryEntryCreateCFProperty(service, "SleepDisabled" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
+        return try parse(value)
+    }
+
+    static func parse(_ value: CFTypeRef?) throws -> Bool {
+        guard let value, CFGetTypeID(value) == CFBooleanGetTypeID() else {
+            throw HelperOperationError.unreadableSleepDisabledState
+        }
+        return CFEqual(value, kCFBooleanTrue)
     }
 }
 
