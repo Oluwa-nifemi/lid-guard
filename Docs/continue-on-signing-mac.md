@@ -32,15 +32,17 @@ build, and produce a matching transfer bundle for the new Mac.
 
    ```sh
    Scripts/build-local-installer.sh /path/to/LidGuard.app TEAMID \
+     dist/LidGuard-Helper.pkg Installer/Scripts 3.4
+   Scripts/build-local-installer.sh /path/to/LidGuard.app TEAMID \
      dist/LidGuard-Helper-Update.pkg Installer/UpdateScripts 3.4
    Scripts/make-transfer-bundle.sh /path/to/LidGuard.app \
-     dist/LidGuard-Helper-Update.pkg dist/LidGuard-Compatibility-Transfer.zip
+     dist/LidGuard-Helper.pkg dist/LidGuard-Compatibility-Transfer.zip \
+     dist/LidGuard-Helper-Update.pkg
    ```
 
-   The transfer script renames the package to `LidGuard-Helper.pkg` inside
-   the ZIP and copies generic first-install instructions. Clearly label the
-   delivery as an UPDATE package and correct its bundled instructions before
-   handing it over. Do not use `Installer/Scripts` on the already-installed Mac.
+   The ZIP includes both packages and Raycast instructions. On the new Mac,
+   install ONLY `LidGuard-Helper-Update.pkg`. Never run both packages on the
+   same setup. The first-install package is for Macs without an existing helper.
 5. Confirm the app's embedded helper and package payload are byte-identical.
    Send the matching app/update package or transfer ZIP back to the user.
 
